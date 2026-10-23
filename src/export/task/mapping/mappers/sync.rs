@@ -28,6 +28,11 @@ impl OutputFileTrackingAssetMapper {
     }
 
     pub fn initialize(&self) -> crate::Result<()> {
+        // There is nothing to index if nothing has been exported yet
+        if !self.output_dir.exists() {
+            return Ok(());
+        }
+
         let mut files = self.files_to_remove.borrow_mut();
 
         fs::recursively_visit_files(&self.output_dir, &mut |entry| {

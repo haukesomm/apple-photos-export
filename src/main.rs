@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 mod album_list;
 mod cocoa_time;
@@ -126,7 +127,7 @@ pub struct ExportArgs {
     dry_run: bool,
 }
 
-fn main() {
+fn main() -> ExitCode {
     logging::configure_logger().expect("Failed to configure logger!");
 
     let args = Arguments::parse();
@@ -278,7 +279,9 @@ fn main() {
 /// Run the given function and handle any errors that occur.
 ///
 /// Errors are saved to a log file and a message is printed to the console.
-fn run_with_result_handling<F, R>(function: F)
+///
+/// Returns the exit code of the program depending on whether an error occurred.
+fn run_with_result_handling<F, R>(function: F) -> ExitCode
 where
     F: Fn() -> std::result::Result<R, Error>,
 {
@@ -298,7 +301,11 @@ where
                 );
             }
         }
+
+        return ExitCode::FAILURE;
     }
+
+    ExitCode::SUCCESS
 }
 
 /// Writes the given log string to a file and returns the filename.
@@ -315,8 +322,7 @@ fn _write_export_error_log(log: &Vec<String>) -> std::result::Result<String, Str
         File::create(&filename).map_err(|e| format!("Unable to create error log: {}", e))?;
 
     for error in log {
-        report
-            .write(error.as_bytes())
+        writeln!(report, "{}", error)
             .map_err(|e| format!("Unable to write to error log: {}", e))?;
     }
 

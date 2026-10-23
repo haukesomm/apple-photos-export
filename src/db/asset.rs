@@ -39,8 +39,11 @@ fn get_exportable_assets_query(album_z_ent_key: i32, asset_z_ent_key: i32) -> St
                                AND int_res.ZDATASTORESUBTYPE IN (1, 17)
                  LEFT JOIN Z_{}ASSETS album_mapping
                            ON album_mapping.Z_{}ASSETS = asset.Z_PK
+                 -- Trashed albums are excluded as part of the join, so that assets that are only
+                 -- part of trashed albums are still exported.
                  LEFT JOIN ZGENERICALBUM album
                            ON album_mapping.Z_{}ALBUMS = album.Z_PK
+                               AND album.ZTRASHEDSTATE = false
         WHERE asset.ZTRASHEDSTATE = false
           AND asset.ZVISIBILITYSTATE = 0
           AND asset.ZDUPLICATEASSETVISIBILITYSTATE = 0
@@ -51,7 +54,7 @@ fn get_exportable_assets_query(album_z_ent_key: i32, asset_z_ent_key: i32) -> St
           -- - 3999: Root album
           -- - 4000: User-created folder
           -- - 2: User-created album
-          AND (album.ZKIND IS NULL OR (album.ZTRASHEDSTATE = false AND album.ZKIND IN (3999, 4000, 2)))
+          AND (album.ZKIND IS NULL OR album.ZKIND IN (3999, 4000, 2))
         GROUP BY asset.Z_PK
         ORDER BY asset.Z_PK
         ",

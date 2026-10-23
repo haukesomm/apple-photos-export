@@ -102,7 +102,7 @@ cargo build
 ### Listing albums
 
 ```shell
-$ apple-photos-export list-albums <LIBRARY_PATH>
+$ apple-photos-export <LIBRARY_PATH> list-albums
 ```
 
 ### Exporting assets

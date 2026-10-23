@@ -12,7 +12,12 @@ jobs:
     steps:
       - name: Get release version from the tag
         shell: bash
-        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            echo "::error::This workflow must be run for a tag, but was run for '$GITHUB_REF'"
+            exit 1
+          fi
+          echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
 
       - name: Publish to Homebrew
         uses: Justintime50/homebrew-releaser@v3

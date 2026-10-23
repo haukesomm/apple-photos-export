@@ -37,9 +37,19 @@ jobs:
           target: ${{ inputs.target }}
           args: ${{ inputs.compiler_args }}
 
+      - name: Test
+        uses: houseabsolute/actions-rust-cross@v1
+        with:
+          command: test
+          target: ${{ inputs.target }}
+          args: ${{ inputs.compiler_args }}
+
       - name: Upload artifacts
         if: ${{ inputs.upload_artifacts }}
         uses: actions/upload-artifact@v6
         with:
-          path: './target/${{ inputs.target }}/'
+          # Only upload the binary while keeping the path relative to the target directory
+          # (e.g. `release/apple-photos-export`)
+          path: './target/${{ inputs.target }}/*/apple-photos-export'
           name: 'target-${{ inputs.target }}'
+          if-no-files-found: error

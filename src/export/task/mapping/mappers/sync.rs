@@ -46,10 +46,11 @@ impl OutputFileTrackingAssetMapper {
     }
 
     pub fn create_delete_tasks_for_remaining_files(&self) -> Vec<ExportTask> {
+        // The indexed paths already start with the output directory
         self.files_to_remove
             .borrow()
-            .iter()
-            .map(|(_, p)| ExportTask::Delete(PathBuf::from(&self.output_dir.join(p))))
+            .values()
+            .map(|p| ExportTask::Delete(p.clone()))
             .collect()
     }
 

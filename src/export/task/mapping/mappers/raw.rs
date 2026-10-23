@@ -27,13 +27,12 @@ impl<'a> MapExportTask for IncludeAssociatedRawImage<'a> {
             return TaskMapperResult::Map(task);
         };
 
-        // Try to determine the associated RAW pairs UTI
-        let raw_image_uti =
-            if let Ok(uti) = get_associated_raw_file_uti(self.db_connection, mapping.asset.id) {
-                uti
-            } else {
-                return TaskMapperResult::Remove;
-            };
+        // Try to determine the associated RAW pairs UTI and keep exporting the original if that
+        // is not possible
+        let Ok(raw_image_uti) = get_associated_raw_file_uti(self.db_connection, mapping.asset.id)
+        else {
+            return TaskMapperResult::Map(task);
+        };
 
         // Construct the path of the associated RAW image
         let mut raw_file_source = PathBuf::from(&mapping.source);
@@ -79,7 +78,7 @@ fn get_associated_raw_file_uti(conn: &rusqlite::Connection, asset_id: i32) -> cr
     if let Err(error) = &result {
         error!(
             "Could not get the associated raw image's UTI for asset '{}' despite the \
-            database indicating it has one! The respective asset pair will be ignored! \
+            database indicating it has one! Only the original will be exported! \
             Error: {}",
             asset_id, error
         );

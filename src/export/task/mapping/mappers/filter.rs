@@ -25,6 +25,9 @@ pub enum AlbumFilterMode {
 }
 
 /// A mapper that filters assets by album ID.
+///
+/// If a task has already been assigned to a specific album (i.e. when grouping by album), only
+/// that album is considered. Otherwise, all albums the asset is part of are considered.
 #[derive(new)]
 pub struct FilterByAlbumId {
     ids: Vec<i32>,
@@ -34,11 +37,13 @@ pub struct FilterByAlbumId {
 impl MapExportTask for FilterByAlbumId {
     fn map_export_task(&self, task: ExportTask) -> TaskMapperResult {
         if let ExportTask::Copy(AssetMapping {
-            album_id: Some(album_id),
-            ..
+            album_id, asset, ..
         }) = &task
         {
-            let matches_filter = self.ids.contains(&album_id);
+            let matches_filter = match album_id {
+                Some(album_id) => self.ids.contains(album_id),
+                None => asset.album_ids.iter().any(|id| self.ids.contains(id)),
+            };
 
             let include = match self.mode {
                 AlbumFilterMode::Include => matches_filter,

@@ -31,9 +31,15 @@ pub fn confirmation_prompt(prompt: &str) -> Answer {
 
         print!("{} [{}{}] ", prompt, CHARACTER_YES, CHARACTER_NO);
         let _ = stdout().flush();
-        stdin()
+        let bytes_read = stdin()
             .read_line(&mut input)
             .expect("Unable to read user input");
+
+        // Stdin has been closed, so there is no way to get an answer
+        if bytes_read == 0 {
+            println!();
+            return Answer::No;
+        }
 
         if Some('\n') == input.chars().next_back() {
             input.pop();

@@ -103,6 +103,7 @@ impl ExportEngine {
         );
 
         if let Answer::No = confirmation_prompt("Start the export now?") {
+            info!("Export cancelled.");
             return Ok(());
         };
 

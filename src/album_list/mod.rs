@@ -58,7 +58,7 @@ fn format_album(album: &Album) -> String {
         "{}:",
         match album.start_date {
             None => "<no date>".to_string(),
-            Some(d) => d.to_string(),
+            Some(d) => d.format("%Y-%m-%d %H:%M:%S").to_string(),
         }
     )
     .dimmed();

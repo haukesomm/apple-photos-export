@@ -14,7 +14,7 @@ pub fn get_all_albums(conn: &rusqlite::Connection) -> crate::Result<Vec<Album>> 
                 name: row.get(1)?,
                 parent_id: row.get(2)?,
                 start_date: {
-                    let timestamp: Option<f32> = row.get(3)?;
+                    let timestamp: Option<f64> = row.get(3)?;
                     timestamp
                         .map(|t| NaiveDateTime::from_cocoa_timestamp(t))
                         .transpose()?

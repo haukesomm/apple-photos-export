@@ -49,7 +49,10 @@ pub struct Asset {
     ///
     /// The derivate_uti is the same as the original_uti if the asset is not a derivative.
     /// The original UTI is stored in `original_uti`.
-    pub derivate_uti: Uti,
+    ///
+    /// `None` if the UTI is not known to this program, in which case derivates of the asset
+    /// cannot be exported.
+    pub derivate_uti: Option<Uti>,
 
     /// Date and time when the asset was created.
     pub datetime: chrono::NaiveDateTime,

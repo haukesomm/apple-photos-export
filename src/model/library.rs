@@ -42,7 +42,7 @@ impl Library {
         }
 
         let derivate_filename = {
-            let uti = &asset.derivate_uti;
+            let uti = asset.derivate_uti.as_ref()?;
             let suffix = match uti.file_type {
                 FileType::Image => file_suffixes::IMAGE_DERIVATE,
                 FileType::Video => file_suffixes::VIDEO_DERIVATE,

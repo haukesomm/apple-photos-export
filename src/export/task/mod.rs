@@ -72,7 +72,7 @@ impl AssetMapping {
                     .to_string_lossy()
                     .to_string(),
             ],
-            file_extension: asset.derivate_uti.ext.to_string(),
+            file_extension: asset.derivate_uti.as_ref()?.ext.to_string(),
             is_derivate: true,
             album_id: None,
             skip: false,

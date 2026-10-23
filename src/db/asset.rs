@@ -2,6 +2,7 @@ use crate::cocoa_time::ParseCocoaTimestamp;
 use crate::model::asset::{Asset, DataStoreSubtype};
 use crate::uti::Uti;
 use chrono::NaiveDateTime;
+use log::warn;
 use std::collections::HashSet;
 
 /// Get the count of all assets in the database that are _visible_, meaning they are not
@@ -84,7 +85,16 @@ pub fn get_exportable_assets(conn: &rusqlite::Connection) -> crate::Result<Vec<A
                 filename: row.get("FILENAME")?,
                 derivate_uti: {
                     let uti_name: String = row.get("UTI")?;
-                    Uti::from_id(uti_name.as_str())?
+                    Uti::from_id(uti_name.as_str())
+                        .inspect_err(|e| {
+                            warn!(
+                                "{} (asset {}). Edited versions of this asset will not be \
+                                exported.",
+                                e,
+                                row.get::<_, i32>("ID").unwrap_or_default()
+                            )
+                        })
+                        .ok()
                 },
                 datetime: NaiveDateTime::from_cocoa_timestamp(row.get("DATETIME")?)?,
                 hidden: row.get("HIDDEN")?,

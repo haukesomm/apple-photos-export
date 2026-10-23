@@ -62,7 +62,9 @@ impl<'a> ExportTaskFactory<'a> {
             }
         }
 
-        if !asset.has_adjustments || always_include_fallback {
+        // Fall back to the original if there is no derivate, e.g. because the asset has not been
+        // edited or the rendered derivate file does not exist
+        if vec.is_empty() || always_include_fallback {
             vec.push(ExportTask::Copy(AssetMapping::for_original(library, asset)));
         }
 
